@@ -16,6 +16,11 @@ public record KeyedEndecDecodeError(KeyedEndec<?> key, Tag element, Exception ex
     }
 
     @Override
+    public boolean isError() {
+        return true;
+    }
+
+    @Override
     public String description() {
         var message = new StringWriter();
 

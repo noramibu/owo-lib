@@ -22,7 +22,6 @@ import io.wispforest.owo.braid.widgets.label.LabelStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -219,8 +218,8 @@ public class Window extends StatefulWidget {
 
         private void applySize(Size size) {
             this.controller.setSize(Size.of(
-                Mth.clamp(size.width(), this.widget().minSize.width(), this.widget().maxSize.width()),
-                Mth.clamp(size.height(), this.widget().minSize.height(), this.widget().maxSize.height())
+                Math.clamp(size.width(), this.widget().minSize.width(), this.widget().maxSize.width()),
+                Math.clamp(size.height(), this.widget().minSize.height(), this.widget().maxSize.height())
             ));
         }
 

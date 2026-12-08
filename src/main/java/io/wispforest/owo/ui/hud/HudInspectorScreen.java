@@ -16,11 +16,11 @@ public class HudInspectorScreen extends Screen implements CommandOpenedScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         if (Hud.adapter == null) return;
-        Hud.adapter.extractRenderState(graphics, mouseX, mouseY, delta);
+        Hud.adapter.extractRenderState(graphics);
     }
 
     @Override

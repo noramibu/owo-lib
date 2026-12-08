@@ -16,7 +16,7 @@ public record InsertingTextContent(int index) implements ComponentContents {
     public static final MapCodec<InsertingTextContent> CODEC = CodecUtils.toMapCodec(StructEndecBuilder.of(Endec.INT.fieldOf("index", InsertingTextContent::index), InsertingTextContent::new));
 
     @Override
-    public <T> Optional<T> visit(FormattedText.ContentConsumer<T> visitor) {
+    public <T> Optional<T> visitUnbounded(FormattedText.ContentConsumer<T> visitor) {
         var current = TranslationContext.getCurrent();
 
         if (current == null || current.getArgs().length <= index) {return visitor.accept("%" + (index + 1) + "$s");}
@@ -24,14 +24,14 @@ public record InsertingTextContent(int index) implements ComponentContents {
         Object arg = current.getArgs()[index];
 
         if (arg instanceof Component text) {
-            return text.visit(visitor);
+            return text.visitUnbounded(visitor);
         } else {
             return visitor.accept(arg.toString());
         }
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> visitor, Style style) {
+    public <T> Optional<T> visitUnbounded(FormattedText.StyledContentConsumer<T> visitor, Style style) {
         var current = TranslationContext.getCurrent();
 
         if (current == null || current.getArgs().length <= index) {
@@ -41,7 +41,7 @@ public record InsertingTextContent(int index) implements ComponentContents {
         Object arg = current.getArgs()[index];
 
         if (arg instanceof Component text) {
-            return text.visit(visitor, style);
+            return text.visitUnbounded(visitor, style);
         } else {
             return visitor.accept(style, arg.toString());
         }

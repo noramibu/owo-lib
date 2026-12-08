@@ -10,13 +10,13 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import io.wispforest.owo.ui.core.OwoUIPipelines;
 import io.wispforest.owo.ui.event.ClientRenderCallback;
 import io.wispforest.owo.ui.event.WindowResizeCallback;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -32,7 +32,7 @@ import java.nio.ByteBuffer;
 import java.util.Map;
 
 public record BlurQuadElementRenderState(
-    RenderPipeline pipeline,
+    GuiPipeline pipeline,
     Matrix3x2f pose,
     ScreenRectangle bounds,
     ScreenRectangle scissorArea,
@@ -81,7 +81,7 @@ public record BlurQuadElementRenderState(
     }
 
     @Override
-    public RenderPipeline pipeline() {
+    public GuiPipeline pipeline() {
         return this.pipeline;
     }
 

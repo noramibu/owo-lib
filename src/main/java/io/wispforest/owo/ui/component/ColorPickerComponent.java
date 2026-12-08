@@ -14,7 +14,6 @@ import io.wispforest.owo.util.Observable;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
 import org.w3c.dom.Element;
@@ -133,8 +132,8 @@ public class ColorPickerComponent extends BaseUIComponent {
     }
 
     protected void updateFromMouse(double mouseX, double mouseY) {
-        mouseX = Mth.clamp(mouseX - 1, 0, this.renderWidth());
-        mouseY = Mth.clamp(mouseY - 1, 0, this.renderHeight());
+        mouseX = Math.clamp(mouseX - 1, 0, this.renderWidth());
+        mouseY = Math.clamp(mouseY - 1, 0, this.renderHeight());
 
         if (this.lastClicked == Section.ALPHA_SELECTOR) {
             this.alpha = 1f - (float) (mouseY / this.renderHeight());

@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.logging.LogUtils;
 import io.netty.buffer.Unpooled;
 import io.wispforest.endec.Endec;
@@ -237,12 +237,12 @@ public class Uwu implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
 
             dispatcher.register(literal("get_option")
-                .then(argument("config", StringArgumentType.string())
-                    .then(argument("option", StringArgumentType.string()).executes(context -> {
+                .then(argument("config", StringArgument.string())
+                    .then(argument("option", StringArgument.string()).executes(context -> {
                         var value = ConfigSynchronizer.getClientOptions(
                             context.getSource().getPlayer(),
-                            StringArgumentType.getString(context, "config")
-                        ).get(new Option.Key(StringArgumentType.getString(context, "option")));
+                            StringArgument.getString(context, "config")
+                        ).get(new Option.Key(StringArgument.getString(context, "option")));
 
                         context.getSource().sendSuccess(() -> Component.literal(String.valueOf(value)), false);
 

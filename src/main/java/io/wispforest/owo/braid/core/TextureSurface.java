@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import io.wispforest.owo.Owo;
 import io.wispforest.owo.braid.core.cursor.CursorStyle;
@@ -11,7 +12,8 @@ import io.wispforest.owo.braid.util.BraidGuiRenderer;
 import io.wispforest.owo.util.EventSource;
 import io.wispforest.owo.util.EventStream;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector4f;
 
@@ -36,14 +38,14 @@ public class TextureSurface implements Surface {
         this.registeredTexture = new TextureSurfaceTexture();
         this.registeredTextureId = Owo.id("texture_surface_" + UUID.randomUUID());
 
-        Minecraft.getInstance().getTextureManager().register(this.registeredTextureId, this.registeredTexture);
+        Minecraft.getInstance().getTextureManager().registerProvider(
+            this.registeredTextureId, new ExternalTextureProvider(this.registeredTexture, (id, directory) -> {})
+        );
     }
 
     public void resize(int width, int height) {
         this.target.resize(width, height);
         this.resizeEvents.sink().onResize(width, height);
-
-        this.registeredTexture.sync();
     }
 
     public GpuTextureView texture() {
@@ -108,19 +110,16 @@ public class TextureSurface implements Surface {
 
     // ---
 
-    public class TextureSurfaceTexture extends AbstractTexture {
+    public class TextureSurfaceTexture implements TextureHandle {
 
-        public TextureSurfaceTexture() {
-            this.sync();
-            this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-        }
-
-        private void sync() {
-             this.texture = TextureSurface.this.target.getColorTexture();
-             this.textureView = TextureSurface.this.target.getColorTextureView();
+        @Override
+        public GpuTextureView textureView() {
+            return TextureSurface.this.texture();
         }
 
         @Override
-        public void close() {}
+        public GpuSampler sampler() {
+            return RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+        }
     }
 }

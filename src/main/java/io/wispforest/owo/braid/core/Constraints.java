@@ -1,6 +1,5 @@
 package io.wispforest.owo.braid.core;
 
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -121,10 +120,10 @@ public record Constraints(double minWidth, double minHeight, double maxWidth, do
         }
 
         return new Constraints(
-            Mth.clamp(this.minWidth, other.minWidth, other.maxWidth),
-            Mth.clamp(this.minHeight, other.minHeight, other.maxHeight),
-            Mth.clamp(this.maxWidth, other.minWidth, other.maxWidth),
-            Mth.clamp(this.maxHeight, other.minHeight, other.maxHeight)
+            Math.clamp(this.minWidth, other.minWidth, other.maxWidth),
+            Math.clamp(this.minHeight, other.minHeight, other.maxHeight),
+            Math.clamp(this.maxWidth, other.minWidth, other.maxWidth),
+            Math.clamp(this.maxHeight, other.minHeight, other.maxHeight)
         );
     }
 

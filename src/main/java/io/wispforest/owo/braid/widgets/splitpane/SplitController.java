@@ -1,7 +1,6 @@
 package io.wispforest.owo.braid.widgets.splitpane;
 
 import io.wispforest.owo.braid.core.Listenable;
-import net.minecraft.util.Mth;
 
 public class SplitController extends Listenable {
 
@@ -23,7 +22,7 @@ public class SplitController extends Listenable {
     }
 
     public void setRatio(int index, double ratio) {
-        ratio = Mth.clamp(ratio, 0, 1);
+        ratio = Math.clamp(ratio, 0, 1);
         if (this.ratios[index] == ratio) return;
         this.ratios[index] = ratio;
         this.notifyListeners();

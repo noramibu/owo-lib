@@ -14,6 +14,11 @@ public record KeyedEndecEncodeError(KeyedEndec<?> key, Object obj, Exception exc
     }
 
     @Override
+    public boolean isError() {
+        return true;
+    }
+
+    @Override
     public String description() {
         var message = new StringWriter();
 

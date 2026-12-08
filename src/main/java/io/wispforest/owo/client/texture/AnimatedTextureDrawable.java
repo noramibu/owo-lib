@@ -2,7 +2,7 @@ package io.wispforest.owo.client.texture;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
@@ -71,12 +71,12 @@ public class AnimatedTextureDrawable implements Renderable {
     public void render(int x, int y, GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         this.x = x;
         this.y = y;
-        this.extractRenderState(context, mouseX, mouseY, delta);
+        this.extractRenderState(context);
     }
 
     @SuppressWarnings("IntegerDivisionInFloatingPointContext")
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         if (startTime == -1L) startTime = Util.getMillis();
 
         long currentTime = Util.getMillis();
@@ -87,6 +87,6 @@ public class AnimatedTextureDrawable implements Renderable {
             frame = 0;
         }
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, this.texture, x, y, (frame / rows) * metadata.frameWidth(), (frame % rows) * metadata.frameHeight(), width, height, metadata.width(), metadata.height());
+        graphics.blit(GuiPipeline.TEXTURED, this.texture, x, y, (frame / rows) * metadata.frameWidth(), (frame % rows) * metadata.frameHeight(), width, height, metadata.width(), metadata.height());
     }
 }

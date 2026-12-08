@@ -76,15 +76,15 @@ public class VanillaWidgetWrapper<T extends Renderable & GuiEventListener> exten
 
         @Override
         public void draw(BraidGraphics graphics) {
-            widget.wrapped.extractRenderState(graphics, (int) x, (int) y, host().client().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+            widget.wrapped.extractRenderState(graphics.withMousePosition((int) x, (int) y));
         }
 
         public boolean onKeyDown(int keyCode, KeyModifiers modifiers) {
-            return widget.wrapped.keyPressed(new KeyEvent(keyCode, SDLKeyboard.SDL_GetKeyFromScancode(keyCode, (short) modifiers.bitMask(), true), modifiers.bitMask()));
+            return widget.wrapped.keyPressed(new KeyEvent(keyCode, SDLKeyboard.SDL_GetKeyFromScancode(keyCode, (short) modifiers.bitMask(), true), modifiers.bitMask(), false));
         }
 
         public boolean onKeyUp(int keyCode, KeyModifiers modifiers) {
-            return widget.wrapped.keyReleased(new KeyEvent(keyCode, SDLKeyboard.SDL_GetKeyFromScancode(keyCode, (short) modifiers.bitMask(), true), modifiers.bitMask()));
+            return widget.wrapped.keyReleased(new KeyEvent(keyCode, SDLKeyboard.SDL_GetKeyFromScancode(keyCode, (short) modifiers.bitMask(), true), modifiers.bitMask(), false));
         }
 
         public boolean onChar(int charCode, KeyModifiers modifiers) {

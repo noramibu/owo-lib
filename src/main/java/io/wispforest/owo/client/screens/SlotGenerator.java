@@ -16,7 +16,7 @@ public final class SlotGenerator {
     private int horizontalSpacing = 0;
     private int verticalSpacing = 0;
 
-    private SlotFactory slotFactory = Slot::new;
+    private SlotFactory slotFactory = SlotGenerator::createDefaultSlot;
     private Consumer<Slot> slotConsumer;
 
     private SlotGenerator(Consumer<Slot> slotConsumer, int anchorX, int anchorY) {
@@ -78,12 +78,19 @@ public final class SlotGenerator {
         return this;
     }
 
+    private static Slot createDefaultSlot(Container container, int index, int x, int y) {
+        var section = container instanceof Inventory
+            ? (index < Inventory.getSelectionSize() ? Slot.Section.HOTBAR : Slot.Section.INVENTORY)
+            : Slot.Section.CONTAINER;
+        return new Slot(container, index, x, y, section);
+    }
+
     /**
      * Reset the slot factory of this generator
-     * to the default {@link Slot#Slot(Container, int, int, int)} constructor
+     * to the default {@link Slot#Slot(Container, int, int, int, Slot.Section)} constructor
      */
     public SlotGenerator defaultSlotFactory() {
-        this.slotFactory = Slot::new;
+        this.slotFactory = SlotGenerator::createDefaultSlot;
         return this;
     }
 

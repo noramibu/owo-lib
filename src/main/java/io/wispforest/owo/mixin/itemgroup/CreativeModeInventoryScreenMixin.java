@@ -1,5 +1,6 @@
 package io.wispforest.owo.mixin.itemgroup;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.itemgroup.OwoItemGroup;
@@ -7,8 +8,11 @@ import io.wispforest.owo.itemgroup.gui.ItemGroupButtonWidget;
 import io.wispforest.owo.ui.core.CursorStyle;
 import io.wispforest.owo.ui.util.CursorAdapter;
 import io.wispforest.owo.util.pond.OwoCreativeInventoryScreenExtensions;
+import io.wispforest.owo.util.pond.OwoItemTabButtonExtension;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.ItemTabButton;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -37,7 +41,7 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
     private static CreativeModeTab selectedTab;
 
     @Shadow
-    protected abstract void init();
+    protected abstract void showTab(CreativeModeTab tab);
 
     @Shadow
     protected abstract boolean hasPermissions(Player player);
@@ -63,7 +67,7 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
     // Background
     // ----------
 
-    @ModifyArg(method = "extractBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V", ordinal = 0))
+    @ModifyArg(method = "extractBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V", ordinal = 0))
     private Identifier injectCustomGroupTexture(Identifier original) {
         if (!(selectedTab instanceof OwoItemGroup owoGroup) || owoGroup.getOwoBackgroundTexture() == null) return original;
         return owoGroup.getOwoBackgroundTexture();
@@ -73,7 +77,7 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
     // Scrollbar slider
     // ----------------
 
-    @ModifyArg(method = "extractBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+    @ModifyArg(method = "extractBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
     private Identifier injectCustomScrollbarTexture(Identifier texture) {
         if (!(selectedTab instanceof OwoItemGroup owoGroup) || owoGroup.getScrollerTextures() == null) return texture;
 
@@ -86,28 +90,30 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
     // Group headers
     // -------------
 
-    @ModifyArg(method = "extractTabButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
-    private Identifier injectCustomTabTexture(Identifier texture, @Local(argsOnly = true) CreativeModeTab group) {
-        if (!(group instanceof OwoItemGroup contextGroup) || contextGroup.getTabTextures() == null) return texture;
+    @ModifyExpressionValue(method = "init", at = @At(value = "NEW", target = "net/minecraft/client/gui/components/WidgetSprites"))
+    private WidgetSprites owo$customTabTextures(WidgetSprites original, @Local CreativeModeTab tab) {
+        if (!(tab instanceof OwoItemGroup group) || group.getTabTextures() == null) return original;
 
-        var textures = contextGroup.getTabTextures();
-        return contextGroup.row() == CreativeModeTab.Row.TOP
-            ? selectedTab == contextGroup ? contextGroup.column() == 0 ? textures.topSelectedFirstColumn() : textures.topSelected() : textures.topUnselected()
-            : selectedTab == contextGroup ? contextGroup.column() == 0 ? textures.bottomSelectedFirstColumn() : textures.bottomSelected() : textures.bottomUnselected();
+        var textures = group.getTabTextures();
+        boolean first = group.column() == 0;
+        return group.row() == CreativeModeTab.Row.TOP
+            ? new WidgetSprites(textures.topUnselected(), first ? textures.topSelectedFirstColumn() : textures.topSelected())
+            : new WidgetSprites(textures.bottomUnselected(), first ? textures.bottomSelectedFirstColumn() : textures.bottomSelected());
     }
 
-    @Inject(method = "extractTabButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CreativeModeTab;getIconItem()Lnet/minecraft/world/item/ItemStack;"))
-    private void renderOwoIcon(GuiGraphicsExtractor context, int mouseX, int mouseY, CreativeModeTab group, CallbackInfo ci, @Local(ordinal = 3) int j, @Local(ordinal = 4) int k) {
-        if (!(group instanceof OwoItemGroup owoGroup)) return;
-
-        owoGroup.icon().render(context, j + 5, k + 7, 0, 0, 0);
+    @ModifyExpressionValue(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ItemTabButton$Builder;build()Lnet/minecraft/client/gui/components/ItemTabButton;"))
+    private ItemTabButton owo$attachTabIcon(ItemTabButton button, @Local CreativeModeTab tab) {
+        if (tab instanceof OwoItemGroup group) {
+            ((OwoItemTabButtonExtension) button).owo$setIcon(group.icon());
+        }
+        return button;
     }
 
     // -------------
     // oωo tab title
     // -------------
 
-    @ModifyArg(method = "extractLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V"))
+    @ModifyExpressionValue(method = "extractLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CreativeModeTab;getDisplayName()Lnet/minecraft/network/chat/Component;"))
     private Component injectTabNameAsTitle(Component original) {
         if (!(selectedTab instanceof OwoItemGroup owoGroup) || !owoGroup.hasDynamicTitle() || owoGroup.selectedTabs().size() != 1) {
             return original;
@@ -129,7 +135,7 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
     // oωo tab buttons
     // ---------------
 
-    @Inject(at = @At("HEAD"), method = "selectTab(Lnet/minecraft/world/item/CreativeModeTab;)V")
+    @Inject(at = @At("TAIL"), method = "showTab")
     private void setSelectedTab(CreativeModeTab group, CallbackInfo ci) {
         this.owoButtons.forEach(this::removeWidget);
         this.owoButtons.clear();
@@ -174,7 +180,9 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
     }
 
     @Inject(at = @At("TAIL"), method = "extractRenderState")
-    private void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void render(GuiGraphicsExtractor context, CallbackInfo ci) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
         boolean anyButtonHovered = false;
 
         for (var button : this.owoButtons) {
@@ -225,8 +233,7 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
                 group.selectSingleTab(tabIdx, context);
             }
 
-            this.rebuildWidgets();
-            button.isSelected = true;
+            this.showTab(group);
         };
     }
 

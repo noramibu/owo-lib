@@ -10,7 +10,7 @@ import io.wispforest.owo.braid.framework.widget.Widget;
 import io.wispforest.owo.braid.widgets.basic.Padding;
 import io.wispforest.owo.ui.core.OwoUIGraphics;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.util.Mth;
@@ -204,7 +204,7 @@ public class Grid extends MultiChildInstanceWidget {
             for (int i = 0; i < verticalSizes.length; i++) {
                 if (i > 0) {
                     graphics.drawDashedLine(
-                        RenderPipelines.GUI,
+                        GuiPipeline.DEFAULT,
                         0, verticalPos, this.transform.width(), verticalPos,
                         1, 2, frameColor
                     );
@@ -223,7 +223,7 @@ public class Grid extends MultiChildInstanceWidget {
             for (int i = 0; i < horizontalSizes.length; i++) {
                 if (i > 0) {
                     graphics.drawDashedLine(
-                        RenderPipelines.GUI,
+                        GuiPipeline.DEFAULT,
                         horizontalPos, 0, horizontalPos, this.transform.height(),
                         1, 2, frameColor
                     );

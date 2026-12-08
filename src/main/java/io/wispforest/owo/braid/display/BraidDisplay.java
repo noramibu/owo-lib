@@ -1,9 +1,12 @@
 package io.wispforest.owo.braid.display;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import io.wispforest.owo.Owo;
 import io.wispforest.owo.braid.core.AppState;
 import io.wispforest.owo.braid.core.EventBinding;
@@ -11,7 +14,8 @@ import io.wispforest.owo.braid.core.TextureSurface;
 import io.wispforest.owo.braid.framework.widget.Widget;
 import io.wispforest.owo.mixin.braid.RenderTypeInvoker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -74,7 +78,17 @@ public class BraidDisplay {
 
     // ---
 
-    public static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.BLOCK_SNIPPET)
+    public static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+        .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+        .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+        .withBindGroupLayout(BindGroupLayouts.FOG)
+        .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+        .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+        .withVertexBinding(0, DefaultVertexFormat.BLOCK)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
+        .withVertexShader("core/block")
+        .withFragmentShader("core/block")
+        .withDepthStencilState(DepthStencilState.DEFAULT)
         .withLocation(Owo.id("pipeline/braid_display"))
         .withShaderDefine("ALPHA_CUTOUT", 0.1F)
         .withCull(false)
@@ -83,7 +97,7 @@ public class BraidDisplay {
 
     private static final Function<TextureSurface, RenderType> RENDER_TYPE = surface -> RenderTypeInvoker.owo$of(
         Owo.id("braid_display").toString(),
-        RenderSetup.builder(PIPELINE)
+        RenderSetup.nonOitBuilder(PIPELINE)
             .withTexture("Sampler0", surface.registeredTextureId)
             .useLightmap()
             .createRenderSetup()

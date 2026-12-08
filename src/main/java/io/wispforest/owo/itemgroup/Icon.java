@@ -5,7 +5,7 @@ import io.wispforest.owo.client.texture.SpriteSheetMetadata;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -49,7 +49,7 @@ public interface Icon {
         return new Icon() {
             @Override
             public void render(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, float delta) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, 16, 16, textureWidth, textureHeight);
+                graphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, 16, 16, textureWidth, textureHeight);
             }
         };
     }

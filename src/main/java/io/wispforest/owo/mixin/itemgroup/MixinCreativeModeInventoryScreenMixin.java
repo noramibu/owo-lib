@@ -22,7 +22,7 @@ public abstract class MixinCreativeModeInventoryScreenMixin implements FabricCre
     @Shadow
     protected abstract void selectTab(CreativeModeTab group);
 
-    @Inject(method = "selectTab", at = @At("TAIL"))
+    @Inject(method = "showTab", at = @At("TAIL"))
     private void captureSetTab(CreativeModeTab group, CallbackInfo ci) {
         selectedTabForPage.put(getCurrentPage(), group);
     }

@@ -1,10 +1,11 @@
 package io.wispforest.owo.serialization;
 
 import io.wispforest.endec.SerializationAttribute;
-import io.wispforest.owo.mixin.serialization.CachedRegistryInfoGetterAccessor;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.RegistryOps;
-import org.jetbrains.annotations.ApiStatus;
+import net.minecraft.core.registries.IdMapProvider;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -12,48 +13,39 @@ public final class RegistriesAttribute implements SerializationAttribute.Instanc
 
     public static final SerializationAttribute.WithValue<RegistriesAttribute> REGISTRIES = SerializationAttribute.withValue("registries");
 
-    private final RegistryOps.RegistryInfoLookup infoLookup;
-    private final @Nullable RegistryAccess registryAccess;
+    private final HolderGetter.Provider infoLookup;
+    private final @Nullable IdMapProvider ids;
 
-    private RegistriesAttribute(RegistryOps.RegistryInfoLookup infoLookup, @Nullable RegistryAccess registryAccess) {
+    private RegistriesAttribute(HolderGetter.Provider infoLookup, @Nullable IdMapProvider ids) {
         this.infoLookup = infoLookup;
-        this.registryAccess = registryAccess;
+        this.ids = ids;
     }
 
     public static RegistriesAttribute of(RegistryAccess registryAccess) {
-        return new RegistriesAttribute(
-                new RegistryOps.HolderLookupAdapter(registryAccess),
-                registryAccess
-        );
+        return new RegistriesAttribute(registryAccess, registryAccess);
     }
 
-    @ApiStatus.Internal
-    public static RegistriesAttribute tryFromCachedInfoGetter(RegistryOps.RegistryInfoLookup lookup) {
-        return (lookup instanceof RegistryOps.HolderLookupAdapter cachedGetter)
-                ? fromCachedInfoGetter(cachedGetter)
-                : fromInfoGetter(lookup);
+    public static RegistriesAttribute fromBuffer(RegistryFriendlyByteBuf buffer) {
+        return new RegistriesAttribute(buffer.registries(), buffer.ids());
     }
 
-    public static RegistriesAttribute fromCachedInfoGetter(RegistryOps.HolderLookupAdapter cachedGetter) {
-        RegistryAccess registryAccess = null;
+    public static RegistriesAttribute fromInfoGetter(HolderGetter.Provider lookup) {
+        return new RegistriesAttribute(lookup, lookup instanceof IdMapProvider provider ? provider : null);
+    }
 
-        if(((CachedRegistryInfoGetterAccessor) (Object) cachedGetter).owo$getRegistriesLookup() instanceof RegistryAccess drm) {
-            registryAccess = drm;
+    RegistryFriendlyByteBuf wrapBuffer(ByteBuf buffer) {
+        if (this.ids == null) {
+            throw new IllegalStateException("This instance of RegistriesAttribute does not supply registry ID maps");
         }
-
-        return new RegistriesAttribute(cachedGetter, registryAccess);
+        return new RegistryFriendlyByteBuf(buffer, this.infoLookup, this.ids);
     }
 
-    public static RegistriesAttribute fromInfoGetter(RegistryOps.RegistryInfoLookup lookup) {
-        return new RegistriesAttribute(lookup, null);
-    }
-
-    public RegistryOps.RegistryInfoLookup infoGetter() {
+    public HolderGetter.Provider infoGetter() {
         return this.infoLookup;
     }
 
     public boolean hasRegistryAccess() {
-        return this.registryAccess != null;
+        return this.infoLookup instanceof RegistryAccess;
     }
 
     public @NotNull RegistryAccess registryAccess() {
@@ -61,7 +53,7 @@ public final class RegistriesAttribute implements SerializationAttribute.Instanc
             throw new IllegalStateException("This instance of RegistriesAttribute does not supply RegistryAccess");
         }
 
-        return this.registryAccess;
+        return (RegistryAccess) this.infoLookup;
     }
 
     @Override

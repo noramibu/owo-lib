@@ -16,7 +16,6 @@ import io.wispforest.owo.braid.widgets.basic.MouseArea;
 import io.wispforest.owo.braid.widgets.flex.CrossAxisAlignment;
 import io.wispforest.owo.braid.widgets.flex.Flex;
 import io.wispforest.owo.braid.widgets.flex.MainAxisAlignment;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -372,7 +371,8 @@ public class RawSplitPane extends StatefulWidget {
                     lower = Math.max(lower, (index == numDividers - 1 ? 1 : this.controller.getRatio(index + 1)) - right.maxSize / this.contentSpace);
             }
 
-            this.controller.setRatio(index, Mth.clamp(this.dragRatio, lower, upper));
+            // An undersized layout can make the panes' minimum sizes overlap.
+            this.controller.setRatio(index, this.dragRatio < lower ? lower : Math.min(this.dragRatio, upper));
 
             //In push mode, push other dividers
             if (push) {
@@ -406,7 +406,7 @@ public class RawSplitPane extends StatefulWidget {
                     if (children.get(i).size == null) continue;
                     var child = children.get(i);
                     var original = sizes[i];
-                    var clampedSize = Mth.clamp(original, child.minSize, child.maxSize);
+                    var clampedSize = Math.clamp(original, child.minSize, child.maxSize);
                     remaining += original - clampedSize;
                     sizes[i] = clampedSize;
                     clamped[i] |= clampedSize != original;

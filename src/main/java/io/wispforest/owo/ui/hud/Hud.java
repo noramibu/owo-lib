@@ -106,9 +106,9 @@ public class Hud {
             }
         });
 
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("owo", "owo_ui_hud"), (context, tickCounter) -> {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("owo", "owo_ui_hud"), context -> {
             if (adapter == null || suppress || Minecraft.getInstance().gui.hud.isHidden()) return;
-            adapter.extractRenderState(context, -69, -69, tickCounter.getGameTimeDeltaPartialTick(false));
+            adapter.extractRenderState(context, -69, -69, context.partialTicks());
         });
     }
 }

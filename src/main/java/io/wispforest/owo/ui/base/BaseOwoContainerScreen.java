@@ -8,6 +8,8 @@ import io.wispforest.owo.ui.util.DisposableScreen;
 import io.wispforest.owo.ui.util.UIErrorToast;
 import io.wispforest.owo.util.pond.OwoSlotExtension;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -96,8 +98,8 @@ public abstract class BaseOwoContainerScreen<R extends ParentUIComponent, S exte
             }
         }
 
-        ScreenEvents.afterExtract(this).register((screen, drawContext, mouseX, mouseY, tickDelta) -> {
-            this.drawComponentTooltip(drawContext, mouseX, mouseY, tickDelta);
+        ScreenEvents.afterExtract(this).register((screen, drawContext) -> {
+            this.drawComponentTooltip(drawContext, drawContext.mouseX(), drawContext.mouseY(), drawContext.partialTicks());
         });
     }
 
@@ -204,13 +206,72 @@ public abstract class BaseOwoContainerScreen<R extends ParentUIComponent, S exte
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {}
+    protected void updateSlotWidgets() {
+        var widgets = new ArrayList<SlotWidget>();
+        for (var slot : this.menu.slots) {
+            widgets.add(new OwoSlotWidget(slot));
+        }
+        this.setSlotWidgets(widgets);
+    }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor vanillaContext, int mouseX, int mouseY, float a) {
+    protected void extractSlots(GuiGraphicsExtractor graphics) {
+        for (var child : this.children()) {
+            if (child instanceof SlotGroup group) {
+                for (var widget : group.children()) {
+                    widget.setY(this.topPos + widget.slot().y - 1);
+                }
+                group.updateX(this.leftPos);
+            }
+        }
+        super.extractSlots(graphics);
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return this.getHoveredSlot() == null && super.hasClickedOutside(mouseX, mouseY);
+    }
+
+    private final class OwoSlotWidget extends SlotWidget {
+
+        private OwoSlotWidget(Slot slot) {
+            super(slot, BaseOwoContainerScreen.this.minecraft, BaseOwoContainerScreen.this.imageWidth,
+                BaseOwoContainerScreen.this.leftPos, BaseOwoContainerScreen.this.topPos,
+                SlotWidget.defaultTooltip(BaseOwoContainerScreen.this.minecraft));
+        }
+
+        @Override
+        public boolean isMouseOver(double mouseX, double mouseY) {
+            var scissor = ((OwoSlotExtension) this.slot()).owo$getScissorArea();
+            return this.slot().isActive() && super.isMouseOver(mouseX, mouseY)
+                && (scissor == null || scissor.containsPoint((int) Math.floor(mouseX), (int) Math.floor(mouseY)));
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            var scissor = ((OwoSlotExtension) this.slot()).owo$getScissorArea();
+            if (scissor == null) {
+                super.extractWidgetRenderState(graphics);
+                return;
+            }
+
+            graphics.scissorStack.push(scissor);
+            try {
+                super.extractWidgetRenderState(graphics);
+            } finally {
+                graphics.scissorStack.pop();
+            }
+        }
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {}
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor vanillaContext) {
         var context = OwoUIGraphics.of(vanillaContext);
         if (!this.invalid) {
-            super.extractRenderState(context, mouseX, mouseY, a);
+            super.extractRenderState(context);
 
             if (this.uiAdapter.enableInspector) {
                 for (int i = 0; i < this.menu.slots.size(); i++) {
@@ -227,8 +288,6 @@ public abstract class BaseOwoContainerScreen<R extends ParentUIComponent, S exte
                     );
                 }
             }
-
-            this.extractTooltip(context, mouseX, mouseY);
         } else {
             this.onClose();
         }

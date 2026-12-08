@@ -7,7 +7,6 @@ import io.wispforest.owo.braid.core.Surface;
 import io.wispforest.owo.braid.framework.widget.Widget;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +33,7 @@ public class BraidHudElement implements HudElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         if (this.app == null) {
             if (!Owo.DEBUG) {
                 return;
@@ -43,7 +42,7 @@ public class BraidHudElement implements HudElement {
             throw new IllegalStateException("tried to render a BraidHudElement before it was initialized");
         }
 
-        this.app.processEvents(deltaTracker.getGameTimeDeltaTicks());
+        this.app.processEvents(graphics.deltaTracker().getGameTimeDeltaTicks());
         this.app.draw(graphics);
     }
 

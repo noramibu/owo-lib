@@ -19,6 +19,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.CommonListenerCookie;
 import net.minecraft.client.multiplayer.LevelLoadTracker;
+import net.minecraft.commands.SuggestionBox;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.chat.ChatAbilities;
 import net.minecraft.client.player.ItemActivation;
@@ -261,7 +262,7 @@ public class EntityComponent<E extends Entity> extends BaseUIComponent {
                         Minecraft.getInstance().level.registryAccess().freeze(),
                         Minecraft.getInstance().level.enabledFeatures(),
                         "Wisp Forest Enterprises", null, null, Map.of(), null, Map.of(), ServerLinks.EMPTY, Map.of(),
-                        true
+                        true, SuggestionBox.EMPTY
                     )),
                 null,
                 null,

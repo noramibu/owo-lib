@@ -20,7 +20,6 @@ import io.wispforest.owo.braid.widgets.object.entity.EntityWidget;
 import io.wispforest.owo.braid.widgets.stack.Stack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -151,7 +150,7 @@ public class SpinnyGhastTest extends StatefulWidget {
                         .scrollCallback((horizontal, vertical) -> {
                             if (vertical == 0) return false;
                             this.setState(() -> {
-                                this.widget().onChanged.accept(Mth.clamp(
+                                this.widget().onChanged.accept(Math.clamp(
                                     this.widget().selectedIndex - (int) Math.signum(vertical),
                                     0,
                                     this.widget().children.size() - 1

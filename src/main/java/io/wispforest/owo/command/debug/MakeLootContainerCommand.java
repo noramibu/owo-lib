@@ -5,8 +5,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.ResourceOrIdArgument;
+import net.minecraft.commands.arguments.LootTableArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
@@ -15,8 +16,8 @@ public class MakeLootContainerCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess) {
         dispatcher.register(literal("make-loot-container")
-                .then(argument("item", ItemArgument.item(registryAccess))
-                        .then(argument("loot_table", ResourceOrIdArgument.lootTable(registryAccess))
+                .then(argument("item", ItemArgument.item())
+                        .then(argument("loot_table", LootTableArgument.lootTable(LootContextParamSets.CHEST))
                                 .executes(MakeLootContainerCommand::execute))));
     }
 

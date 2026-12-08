@@ -54,10 +54,10 @@ public class BraidScreen extends Screen implements DisposableScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
-        this.eventBinding.add(new MouseMoveEvent(mouseX, mouseY));
+        this.eventBinding.add(new MouseMoveEvent(graphics.mouseX(), graphics.mouseY()));
         this.state.processEvents(
             this.minecraft.getDeltaTracker().getGameTimeDeltaTicks()
         );

@@ -1,6 +1,5 @@
 package io.wispforest.owo.braid.widgets.slider.slider;
 
-import net.minecraft.util.Mth;
 
 import static com.mojang.math.Constants.EPSILON;
 
@@ -33,7 +32,7 @@ public interface SliderFunction {
                 value += offset;
             }
 
-            value = Mth.clamp(value, min, max);
+            value = value < min ? min : Math.min(value, max);
 
             var logMin = Math.log(min);
             var logMax = Math.log(max);

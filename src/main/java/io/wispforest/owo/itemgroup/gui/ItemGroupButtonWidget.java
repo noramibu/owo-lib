@@ -3,7 +3,7 @@ package io.wispforest.owo.itemgroup.gui;
 import io.wispforest.owo.itemgroup.OwoItemGroup;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.function.Consumer;
@@ -22,9 +22,9 @@ public class ItemGroupButtonWidget extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, this.definition.texture(), this.getX(), this.getY(), this.baseU, this.isHoveredOrFocused() || this.isSelected ? this.height : 0, this.width, this.height, 64, 64);
-        this.definition.icon().render(graphics, this.getX() + 4, this.getY() + 4, mouseX, mouseY, a);
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        graphics.blit(GuiPipeline.TEXTURED, this.definition.texture(), this.getX(), this.getY(), this.baseU, (this.isHovered() || this.isFocused()) || this.isSelected ? this.height : 0, this.width, this.height, 64, 64);
+        this.definition.icon().render(graphics, this.getX() + 4, this.getY() + 4, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
     }
 
     public boolean isTab() {

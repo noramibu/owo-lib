@@ -26,6 +26,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 
@@ -73,7 +74,7 @@ public class VanillaTest extends StatefulWidget {
                                     button -> Minecraft
                                         .getInstance()
                                         .getSoundManager()
-                                        .play(SimpleSoundInstance.forUI(SoundEvents.GENERIC_EXPLODE, RandomSource.create().nextFloat() * 2f))
+                                        .play(SimpleSoundInstance.forUI(SoundEvents.GENERIC_EXPLODE, RandomSource.create().nextFloat() * 2f, .25f))
                                 )
                             ).child(
                                 new BraidComponent(
@@ -83,7 +84,7 @@ public class VanillaTest extends StatefulWidget {
                                             () -> Minecraft
                                                 .getInstance()
                                                 .getSoundManager()
-                                                .play(SimpleSoundInstance.forUI(SoundEvents.ANVIL_BREAK, RandomSource.create().nextFloat() * 2f))
+                                                .play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.ANVIL_DESTROY), RandomSource.create().nextFloat() * 2f, .25f))
                                         ),
                                         // idk why this needs to be here but if it's not the split pane becomes
                                         // infinity sized

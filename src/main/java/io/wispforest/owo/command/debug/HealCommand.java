@@ -1,7 +1,7 @@
 package io.wispforest.owo.command.debug;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
+import net.minecraft.commands.arguments.FloatArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.wispforest.owo.Owo;
@@ -21,11 +21,11 @@ public class HealCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(literal("heal")
                 .executes(HealCommand::executeFullHeal)
-                .then(argument("amount", FloatArgumentType.floatArg(0))
+                .then(argument("amount", FloatArgument.floatArg(0))
                         .executes(HealCommand::executeSelfHeal))
                 .then(argument("entity", EntityArgument.entity())
                         .executes(HealCommand::executeTargetedFullHeal)
-                        .then(argument("amount", FloatArgumentType.floatArg(0))
+                        .then(argument("amount", FloatArgument.floatArg(0))
                                 .executes(HealCommand::executeTargetedHeal))));
     }
 
@@ -42,7 +42,7 @@ public class HealCommand {
         return executeHeal(
                 context,
                 context.getSource().getEntityOrException(),
-                FloatArgumentType.getFloat(context, "amount")
+                FloatArgument.getFloat(context, "amount")
         );
     }
 
@@ -59,7 +59,7 @@ public class HealCommand {
         return executeHeal(
                 context,
                 EntityArgument.getEntity(context, "entity"),
-                FloatArgumentType.getFloat(context, "amount")
+                FloatArgument.getFloat(context, "amount")
         );
     }
 

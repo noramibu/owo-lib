@@ -4,7 +4,7 @@ import io.wispforest.owo.ui.base.BaseUIComponent;
 import io.wispforest.owo.ui.core.*;
 import io.wispforest.owo.ui.parsing.UIModel;
 import io.wispforest.owo.ui.parsing.UIParsing;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.w3c.dom.Element;
 
@@ -60,7 +60,7 @@ public class TextureComponent extends BaseUIComponent {
         int bottomEdge = Math.min(visibleArea.y() + visibleArea.height(), regionHeight);
         int rightEdge = Math.min(visibleArea.x() + visibleArea.width(), regionWidth);
 
-        graphics.blit(this.blend ? RenderPipelines.GUI_TEXTURED : OwoUIPipelines.GUI_TEXTURED_NO_BLEND,
+        graphics.blit(this.blend ? GuiPipeline.TEXTURED : OwoUIPipelines.GUI_TEXTURED_NO_BLEND,
             this.texture,
             visibleArea.x(),
             visibleArea.y(),

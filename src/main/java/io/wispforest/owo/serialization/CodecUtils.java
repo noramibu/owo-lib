@@ -132,7 +132,7 @@ public class CodecUtils {
         return Endec.of(
             (ctx, serializer, value) -> {
                 if (serializer instanceof ByteBufSerializer<?>) {
-                    var buffer = new RegistryFriendlyByteBuf(new FriendlyByteBuf(Unpooled.buffer()), ctx.requireAttributeValue(RegistriesAttribute.REGISTRIES).registryAccess());
+                    var buffer = ctx.requireAttributeValue(RegistriesAttribute.REGISTRIES).wrapBuffer(Unpooled.buffer());
 
                     packetCodec.encode(buffer, value);
 
@@ -144,10 +144,7 @@ public class CodecUtils {
             (ctx, deserializer) -> {
                 if (deserializer instanceof ByteBufDeserializer) {
                     return packetCodec.decode(
-                        new RegistryFriendlyByteBuf(
-                            MinecraftEndecs.FRIENDLY_BYTE_BUF.decode(ctx, deserializer),
-                            ctx.requireAttributeValue(RegistriesAttribute.REGISTRIES).registryAccess()
-                        ));
+                        ctx.requireAttributeValue(RegistriesAttribute.REGISTRIES).wrapBuffer(MinecraftEndecs.FRIENDLY_BYTE_BUF.decode(ctx, deserializer)));
                 } else {
                     return decoder.decode(ctx, deserializer);
                 }
@@ -374,7 +371,7 @@ public class CodecUtils {
             @Override
             public T decode(B buf) {
                 var ctx = buf instanceof RegistryFriendlyByteBuf registryByteBuf
-                    ? SerializationContext.attributes(RegistriesAttribute.of(registryByteBuf.registryAccess()))
+                    ? SerializationContext.attributes(RegistriesAttribute.fromBuffer(registryByteBuf))
                     : SerializationContext.empty();
 
                 return endec.decode(ctx, ByteBufDeserializer.of(buf));
@@ -383,7 +380,7 @@ public class CodecUtils {
             @Override
             public void encode(B buf, T value) {
                 var ctx = buf instanceof RegistryFriendlyByteBuf registryByteBuf
-                    ? SerializationContext.attributes(RegistriesAttribute.of(registryByteBuf.registryAccess()))
+                    ? SerializationContext.attributes(RegistriesAttribute.fromBuffer(registryByteBuf))
                     : SerializationContext.empty();
 
                 endec.encode(ctx, ByteBufSerializer.of(buf), value);
@@ -410,7 +407,7 @@ public class CodecUtils {
         if (context == null) context = assumedContext;
 
         if (ops instanceof RegistryOps<?> registryOps) {
-            context = context.withAttributes(RegistriesAttribute.tryFromCachedInfoGetter(((RegistryOpsAccessor) registryOps).owo$infoGetter()));
+            context = context.withAttributes(RegistriesAttribute.fromInfoGetter(((RegistryOpsAccessor) registryOps).owo$infoGetter()));
         }
 
         return context;

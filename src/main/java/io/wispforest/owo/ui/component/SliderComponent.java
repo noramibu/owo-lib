@@ -10,7 +10,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.w3c.dom.Element;
 
 import java.util.Map;
@@ -31,7 +30,7 @@ public class SliderComponent extends AbstractSliderButton {
     }
 
     public SliderComponent value(double value) {
-        value = Mth.clamp(value, 0, 1);
+        value = Math.clamp(value, 0, 1);
 
         if (this.value != value) {
             this.value = value;

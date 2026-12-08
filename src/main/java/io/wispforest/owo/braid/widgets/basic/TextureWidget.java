@@ -75,7 +75,7 @@ public class TextureWidget extends OptionalChildInstanceWidget {
         }
 
         private void refreshTextureSize() {
-            var texture = this.host().client().getTextureManager().getTexture(widget.texture).getTexture();
+            var texture = this.host().client().getTextureManager().getTexture(widget.texture).textureView().texture();
             var newTextureSize = Size.of(
                 texture.getWidth(0),
                 texture.getHeight(0)

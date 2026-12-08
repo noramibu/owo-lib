@@ -27,8 +27,8 @@ public abstract class ScreenMixin implements OwoScreenExtension {
         return this.braidLayersState;
     }
 
-    @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = At.Shift.AFTER))
-    private void renderLayers(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
-        BraidLayersBinding.renderLayers(((Screen) (Object) this), extractor, mouseX, mouseY);
+    @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", shift = At.Shift.AFTER))
+    private void renderLayers(GuiGraphicsExtractor extractor, CallbackInfo ci) {
+        BraidLayersBinding.renderLayers(((Screen) (Object) this), extractor, extractor.mouseX(), extractor.mouseY());
     }
 }

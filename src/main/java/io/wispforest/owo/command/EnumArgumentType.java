@@ -8,9 +8,10 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import io.wispforest.owo.Owo;
-import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 
 import java.util.Arrays;
@@ -25,14 +26,16 @@ import java.util.concurrent.CompletableFuture;
  *
  * @param <T> The {@code enum} this instance can parse
  */
-public class EnumArgumentType<T extends Enum<T>> implements ArgumentType<Enum<T>> {
+public class EnumArgumentType<T extends Enum<T>> implements SerializableArgument.BrigadierWrapper<Enum<T>> {
 
     private final DynamicCommandExceptionType noValueException;
     private final String noElementMessage;
     private final Class<T> enumClass;
+    private final SerializedArgument<T> serialized;
 
     private EnumArgumentType(Class<T> enumClass, String noElementMessage) {
         this.enumClass = enumClass;
+        this.serialized = new SerializedArgument<>(this);
         this.noElementMessage = noElementMessage;
         this.noValueException = new DynamicCommandExceptionType(o -> Component.literal(this.noElementMessage.replace("{}", o.toString())));
     }
@@ -49,9 +52,7 @@ public class EnumArgumentType<T extends Enum<T>> implements ArgumentType<Enum<T>
      * @return A new argument type that can parse instances of {@code T}
      */
     public static <T extends Enum<T>> EnumArgumentType<T> create(Class<T> enumClass) {
-        final var type = new EnumArgumentType<>(enumClass, "Invalid enum value '{}'");
-        ArgumentTypeRegistry.registerArgumentType(Owo.id("enum_" + enumClass.getName().toLowerCase(Locale.ROOT)), type.getClass(), SingletonArgumentInfo.contextFree(() -> type));
-        return type;
+        return create(enumClass, "Invalid enum value '{}'");
     }
 
     /**
@@ -70,8 +71,14 @@ public class EnumArgumentType<T extends Enum<T>> implements ArgumentType<Enum<T>
      */
     public static <T extends Enum<T>> EnumArgumentType<T> create(Class<T> enumClass, String noElementMessage) {
         final var type = new EnumArgumentType<>(enumClass, noElementMessage);
-        ArgumentTypeRegistry.registerArgumentType(Owo.id("enum_" + enumClass.getName().toLowerCase(Locale.ROOT)), type.getClass(), SingletonArgumentInfo.contextFree(() -> type));
+        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE,
+            Owo.id("enum_" + enumClass.getName().toLowerCase(Locale.ROOT)), type.serialized.type());
         return type;
+    }
+
+    @Override
+    public SerializableArgument<Enum<T>> argument() {
+        return this.serialized;
     }
 
     public T get(CommandContext<?> context, String name) {
@@ -80,7 +87,7 @@ public class EnumArgumentType<T extends Enum<T>> implements ArgumentType<Enum<T>
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(Arrays.stream(enumClass.getEnumConstants()).map(Enum::toString), builder);
+        return this.suggest(builder);
     }
 
     @Override
@@ -90,6 +97,38 @@ public class EnumArgumentType<T extends Enum<T>> implements ArgumentType<Enum<T>
             return Enum.valueOf(enumClass, name);
         } catch (IllegalArgumentException e) {
             throw noValueException.create(name);
+        }
+    }
+
+    private CompletableFuture<Suggestions> suggest(SuggestionsBuilder builder) {
+        return SuggestionContext.suggest(Arrays.stream(this.enumClass.getEnumConstants()).map(Enum::toString), builder);
+    }
+
+    private static final class SerializedArgument<T extends Enum<T>>
+        implements SerializableArgument.ContextFree<Enum<T>> {
+
+        private final EnumArgumentType<T> argument;
+        private final SerializableArgument.Type<SerializedArgument<T>> type = SerializableArgument.singletonType(this);
+
+        private SerializedArgument(EnumArgumentType<T> argument) {
+            this.argument = argument;
+        }
+
+        @Override
+        public T parse(StringReader reader) throws CommandSyntaxException {
+            return this.argument.parse(reader);
+        }
+
+        @Override
+        public CompletableFuture<Suggestions> listSuggestions(
+            CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder
+        ) {
+            return this.argument.suggest(builder);
+        }
+
+        @Override
+        public SerializableArgument.Type<SerializedArgument<T>> type() {
+            return this.type;
         }
     }
 }

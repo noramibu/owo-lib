@@ -15,7 +15,11 @@ public class ValidatingSlot extends Slot {
     private final Predicate<ItemStack> insertCondition;
 
     public ValidatingSlot(Container container, int index, int x, int y, Predicate<ItemStack> insertCondition) {
-        super(container, index, x, y);
+        this(container, index, x, y, Section.CONTAINER, insertCondition);
+    }
+
+    public ValidatingSlot(Container container, int index, int x, int y, Section section, Predicate<ItemStack> insertCondition) {
+        super(container, index, x, y, section);
         this.insertCondition = insertCondition;
     }
 

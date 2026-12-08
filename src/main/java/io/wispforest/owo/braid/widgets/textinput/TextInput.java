@@ -10,12 +10,11 @@ import io.wispforest.owo.braid.framework.widget.LeafInstanceWidget;
 import io.wispforest.owo.ui.core.Color;
 import io.wispforest.owo.ui.core.OwoUIGraphics;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2d;
@@ -152,7 +151,7 @@ public class TextInput extends LeafInstanceWidget {
             ctx.translate(startX, lineBaseY - height);
 
             var width = endX - startX;
-            ctx.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, 0, 0, (int) width, height, CommonColors.BLUE);
+            ctx.fill(GuiPipeline.TEXT_HIGHLIGHT, 0, 0, (int) width, height, CommonColors.BLUE);
 
             ctx.pop();
         }
@@ -275,7 +274,7 @@ public class TextInput extends LeafInstanceWidget {
         }
 
         private void moveCursorVertically(int byLines, boolean selecting) {
-            var newLineIdx = Mth.clamp(this.cursorLocation.line + byLines, 0, this.lastTextLineIdx());
+            var newLineIdx = Math.clamp(this.cursorLocation.line + byLines, 0, this.lastTextLineIdx());
             var currentX = this.cursorPosition().x;
 
             var newLine = this.metrics.lineMetrics().get(newLineIdx);
@@ -305,7 +304,7 @@ public class TextInput extends LeafInstanceWidget {
         private int charIdxAt(double x, double y) {
             var font = this.host().client().font;
 
-            var clickedLine = this.metrics.lineMetrics().get(Mth.clamp((int) (y / font.lineHeight), 0, this.lastTextLineIdx()));
+            var clickedLine = this.metrics.lineMetrics().get(Math.clamp((int) (y / font.lineHeight), 0, this.lastTextLineIdx()));
             var lineText = this.value.text().substring(clickedLine.beginIdx(), Math.min(clickedLine.endIdx(), this.value.text().length()));
 
             return clickedLine.beginIdx() + font.plainSubstrByWidth(lineText, (int) x + 1).length();
@@ -338,7 +337,7 @@ public class TextInput extends LeafInstanceWidget {
 
         private char safeCharAt(int charIdx) {
             var text = this.value.text();
-            return !text.isEmpty() ? text.charAt(Mth.clamp(charIdx, 0, text.length() - 1)) : ' ';
+            return !text.isEmpty() ? text.charAt(Math.clamp(charIdx, 0, text.length() - 1)) : ' ';
         }
 
         private void formatAndSetValue(TextEditingValue newValue) {

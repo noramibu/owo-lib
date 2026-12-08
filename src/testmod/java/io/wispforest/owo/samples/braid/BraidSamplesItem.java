@@ -23,7 +23,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
@@ -41,18 +40,13 @@ public class BraidSamplesItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        Minecraft.getInstance().setScreenAndShow(new BraidScreen(SCREEN_SETTINGS, new SampleSelector()));
+        var settings = new BraidScreen.Settings();
+        settings.shouldPause = false;
+        Minecraft.getInstance().setScreenAndShow(new BraidScreen(settings, new SampleSelector()));
         return InteractionResult.SUCCESS;
     }
 
     // ---
-
-    private static final BraidScreen.Settings SCREEN_SETTINGS = Util.make(() -> {
-        var settings = new BraidScreen.Settings();
-        settings.shouldPause = false;
-
-        return settings;
-    });
 
     private static List<Sample> allSamples() {
         return List.of(

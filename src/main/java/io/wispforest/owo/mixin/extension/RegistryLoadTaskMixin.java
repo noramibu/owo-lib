@@ -3,20 +3,23 @@ package io.wispforest.owo.mixin.extension;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonPrimitive;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.serialization.JsonOps;
 import io.wispforest.owo.Owo;
 import io.wispforest.owo.util.RecipeRemainderStorage;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.io.Reader;
@@ -44,7 +47,7 @@ public abstract class RegistryLoadTaskMixin {
                 var remainders = new HashMap<Item, ItemStackTemplate>();
 
                 for (var remainderEntry : json.getAsJsonObject(Owo.id("remainders").toString()).entrySet()) {
-                    var item = GsonHelper.convertToItem(new JsonPrimitive(remainderEntry.getKey()), remainderEntry.getKey());
+                    var item = owo$itemById(remainderEntry.getKey());
 
                     if (remainderEntry.getValue().isJsonObject()) {
                         var remainderStack = ItemStackTemplate.CODEC.parse(
@@ -53,7 +56,7 @@ public abstract class RegistryLoadTaskMixin {
                         ).getOrThrow(JsonParseException::new);
                         remainders.put(item.value(), remainderStack);
                     } else {
-                        var remainderItem = GsonHelper.convertToItem(remainderEntry.getValue(), "item");
+                        var remainderItem = owo$itemById(GsonHelper.convertToString(remainderEntry.getValue(), "item"));
                         remainders.put(item.value(), new ItemStackTemplate(remainderItem, 1, DataComponentPatch.EMPTY));
                     }
                 }
@@ -63,5 +66,11 @@ public abstract class RegistryLoadTaskMixin {
         }
 
         return element;
+    }
+
+    @Unique
+    private static Holder<Item> owo$itemById(String id) {
+        return BuiltInRegistries.ITEM.get(Identifier.parse(id))
+            .orElseThrow(() -> new JsonParseException("Unknown item '" + id + "'"));
     }
 }

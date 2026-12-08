@@ -1,6 +1,5 @@
 package io.wispforest.owo.ui.util;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.wispforest.endec.Endec;
 import io.wispforest.endec.StructEndec;
 import io.wispforest.endec.impl.StructEndecBuilder;
@@ -12,7 +11,7 @@ import io.wispforest.owo.ui.core.OwoUIGraphics;
 import io.wispforest.owo.ui.core.PositionedRectangle;
 import io.wispforest.owo.ui.core.Size;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -71,14 +70,14 @@ public class NinePatchTexture {
     }
 
     public void draw(OwoUIGraphics context, int x, int y, int width, int height, Color color) {
-        this.draw(context, RenderPipelines.GUI_TEXTURED, x, y, width, height, color);
+        this.draw(context, GuiPipeline.TEXTURED, x, y, width, height, color);
     }
 
-    public void draw(OwoUIGraphics context, RenderPipeline pipeline, int x, int y, int width, int height) {
+    public void draw(OwoUIGraphics context, GuiPipeline pipeline, int x, int y, int width, int height) {
         this.draw(context, pipeline, x, y, width, height, Color.WHITE);
     }
 
-    public void draw(OwoUIGraphics context, RenderPipeline pipeline, int x, int y, int width, int height, Color color) {
+    public void draw(OwoUIGraphics context, GuiPipeline pipeline, int x, int y, int width, int height, Color color) {
         int rightEdge = this.cornerPatchSize().width() + this.centerPatchSize().width();
         int bottomEdge = this.cornerPatchSize().height() + this.centerPatchSize().height();
 
@@ -94,7 +93,7 @@ public class NinePatchTexture {
         }
     }
 
-    protected void drawStretched(OwoUIGraphics context, RenderPipeline pipeline, int x, int y, int width, int height, Color color) {
+    protected void drawStretched(OwoUIGraphics context, GuiPipeline pipeline, int x, int y, int width, int height, Color color) {
         int doubleCornerHeight = this.cornerPatchSize().height() * 2;
         int doubleCornerWidth = this.cornerPatchSize().width() * 2;
 
@@ -136,7 +135,7 @@ public class NinePatchTexture {
         }
     }
 
-    protected void drawRepeated(OwoUIGraphics context, RenderPipeline pipeline, int x, int y, int width, int height, Color color) {
+    protected void drawRepeated(OwoUIGraphics context, GuiPipeline pipeline, int x, int y, int width, int height, Color color) {
         int doubleCornerHeight = this.cornerPatchSize().height() * 2;
         int doubleCornerWidth = this.cornerPatchSize().width() * 2;
 
@@ -205,18 +204,18 @@ public class NinePatchTexture {
     }
 
     public static void draw(Identifier texture, OwoUIGraphics context, int x, int y, int width, int height) {
-        draw(texture, context, RenderPipelines.GUI_TEXTURED, x, y, width, height);
+        draw(texture, context, GuiPipeline.TEXTURED, x, y, width, height);
     }
 
     public static void draw(Identifier texture, OwoUIGraphics context, int x, int y, int width, int height, Color color) {
-        draw(texture, context, RenderPipelines.GUI_TEXTURED, x, y, width, height, color);
+        draw(texture, context, GuiPipeline.TEXTURED, x, y, width, height, color);
     }
 
-    public static void draw(Identifier texture, OwoUIGraphics context, RenderPipeline pipeline, int x, int y, int width, int height) {
+    public static void draw(Identifier texture, OwoUIGraphics context, GuiPipeline pipeline, int x, int y, int width, int height) {
         ifPresent(texture, ninePatchTexture -> ninePatchTexture.draw(context, pipeline, x, y, width, height));
     }
 
-    public static void draw(Identifier texture, OwoUIGraphics context, RenderPipeline pipeline, int x, int y, int width, int height, Color color) {
+    public static void draw(Identifier texture, OwoUIGraphics context, GuiPipeline pipeline, int x, int y, int width, int height, Color color) {
         ifPresent(texture, ninePatchTexture -> ninePatchTexture.draw(context, pipeline, x, y, width, height, color));
     }
 

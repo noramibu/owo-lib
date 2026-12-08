@@ -84,19 +84,19 @@ public final class Layers {
                 }
             });
 
-            ScreenEvents.beforeExtract(screeen).register((screen, context, mouseX, mouseY, tickDelta) -> {
+            ScreenEvents.beforeExtract(screeen).register((screen, context) -> {
                 for (var instance : getInstances(screen)) {
                     if (instance.aggressivePositioning) instance.dispatchLayoutUpdates();
                 }
             });
 
-            ScreenEvents.afterExtract(screeen).register((screen, context, mouseX, mouseY, tickDelta) -> {
+            ScreenEvents.afterExtract(screeen).register((screen, context) -> {
                 for (var instance : getInstances(screen)) {
-                    instance.adapter.extractRenderState(context, mouseX, mouseY, tickDelta);
+                    instance.adapter.extractRenderState(context, context.mouseX(), context.mouseY(), context.partialTicks());
                 }
 
                 for (var instance : getInstances(screen)) {
-                    instance.adapter.drawTooltip(context, mouseX, mouseY, tickDelta);
+                    instance.adapter.drawTooltip(context, context.mouseX(), context.mouseY(), context.partialTicks());
                 }
             });
 

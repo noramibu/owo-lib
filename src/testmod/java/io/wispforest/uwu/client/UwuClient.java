@@ -26,6 +26,9 @@ import io.wispforest.owo.ui.layers.Layers;
 import io.wispforest.owo.ui.parsing.UIModel;
 import io.wispforest.owo.ui.util.UISounds;
 import io.wispforest.uwu.Uwu;
+import io.wispforest.uwu.block.BraidDisplayBlockEntity;
+import io.wispforest.uwu.EpicMenu;
+import io.wispforest.uwu.client.BraidDisplayBlockEntityRenderer.BraidDisplayBlockEntityRenderState;
 import io.wispforest.uwu.client.braid.Amogus;
 import io.wispforest.uwu.items.UwuBraidItem;
 import io.wispforest.uwu.network.UwuNetworkExample;
@@ -42,7 +45,9 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -65,7 +70,8 @@ public class UwuClient implements ClientModInitializer {
         UwuNetworkExample.Client.init();
         UwuOptionalNetExample.Client.init();
 
-        MenuScreens.register(Uwu.EPIC_SCREEN_HANDLER_TYPE, EpicContainerScreen::new);
+        MenuScreens.ScreenConstructor<EpicMenu, EpicContainerScreen> epicScreen = EpicContainerScreen::new;
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, Identifier.fromNamespaceAndPath("uwu", "epic_screen_handler"), epicScreen);
 //        HandledScreens.register(EPIC_SCREEN_HANDLER_TYPE, EpicHandledModelScreen::new);
 
         final var binding = new KeyMapping("key.uwu.hud_test", InputConstants.KEY_J, KeyMapping.Category.MISC);
@@ -207,7 +213,8 @@ public class UwuClient implements ClientModInitializer {
             new LayersTestWidget()
         );
 
-        BlockEntityRenderers.register(Uwu.BRAID_DISPLAY_ENTITY, BraidDisplayBlockEntityRenderer::new);
+        BlockEntityRendererProvider<BraidDisplayBlockEntity, BraidDisplayBlockEntityRenderState> displayRenderer = BraidDisplayBlockEntityRenderer::new;
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Identifier.fromNamespaceAndPath("uwu", "braid_display"), displayRenderer);
     }
 
     public record WeirdMessage(int e) {}

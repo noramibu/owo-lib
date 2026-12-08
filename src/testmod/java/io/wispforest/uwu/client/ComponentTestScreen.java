@@ -393,7 +393,7 @@ public class ComponentTestScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {}
+    public void extractBackground(GuiGraphicsExtractor graphics) {}
 
     @Override
     public boolean keyPressed(KeyEvent input) {

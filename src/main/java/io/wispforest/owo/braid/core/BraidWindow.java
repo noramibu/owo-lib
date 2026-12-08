@@ -58,6 +58,8 @@ public class BraidWindow implements Surface {
     private int scaleFactor;
 
     public BraidWindow(String title, int width, int height) {
+        var device = RenderSystem.getDevice();
+        var deviceInfo = device.getDeviceInfo();
         this.backendWindow = new Window(
             new WindowEventHandler() {
                 @Override
@@ -84,13 +86,17 @@ public class BraidWindow implements Surface {
             false,
             title,
             ((MinecraftAccessor) Minecraft.getInstance()).owo$getMonitorManager(),
-            RenderSystemAccessor.owo$getBackend());
+            RenderSystemAccessor.owo$getBackend(),
+            deviceInfo.limits().maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM));
 
         SDLVideo.SDL_ShowWindow(this.backendWindow.handle());
         WINDOWS.put(this.backendWindow.handle(), this);
         this.backendWindow.setWindowCloseCallback(() -> this.eventBinding.add(CloseEvent.INSTANCE));
 
-        this.windowSurface = RenderSystem.getDevice().createSurface(this.backendWindow.handle(), this.backendWindow::isIconified);
+        this.windowSurface = device.createSurface(
+            this.backendWindow.handle(), this.backendWindow::isIconified,
+            Minecraft.getInstance().options.preferDXGIPresent().get() && deviceInfo.features().dxgiSurface()
+        );
 
         this.cursorController = new CursorController(this.backendWindow.handle());
         this.guiRenderer = new BraidGuiRenderer(Minecraft.getInstance());

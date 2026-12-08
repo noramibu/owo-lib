@@ -100,8 +100,8 @@ public abstract class BaseOwoScreen<R extends ParentUIComponent> extends Screen 
             }
         }
 
-        ScreenEvents.afterExtract(this).register((screen, drawContext, mouseX, mouseY, tickDelta) -> {
-            this.drawComponentTooltip(drawContext, mouseX, mouseY, tickDelta);
+        ScreenEvents.afterExtract(this).register((screen, drawContext) -> {
+            this.drawComponentTooltip(drawContext, drawContext.mouseX(), drawContext.mouseY(), drawContext.partialTicks());
         });
     }
 
@@ -111,7 +111,7 @@ public abstract class BaseOwoScreen<R extends ParentUIComponent> extends Screen 
      * properly rendered above content
      */
     protected void drawComponentTooltip(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float tickDelta) {
-        if (this.uiAdapter != null) this.uiAdapter.drawTooltip(drawContext, mouseX, mouseY, tickDelta);
+        if (this.uiAdapter != null) this.uiAdapter.drawTooltip(drawContext, drawContext.mouseX(), drawContext.mouseY(), drawContext.partialTicks());
     }
 
     /**
@@ -123,12 +123,12 @@ public abstract class BaseOwoScreen<R extends ParentUIComponent> extends Screen 
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {}
+    public void extractBackground(GuiGraphicsExtractor graphics) {}
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         if (!this.invalid) {
-            super.extractRenderState(graphics, mouseX, mouseY, a);
+            super.extractRenderState(graphics);
         } else {
             this.onClose();
         }

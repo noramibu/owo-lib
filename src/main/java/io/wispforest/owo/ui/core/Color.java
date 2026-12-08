@@ -6,6 +6,7 @@ import io.wispforest.endec.Endec;
 import io.wispforest.owo.ui.parsing.UIModelParsingException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Mth;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.NotNull;
 import org.w3c.dom.Node;
@@ -71,7 +72,7 @@ public record Color(float red, float green, float blue, float alpha) implements 
     }
 
     public static Color ofDye(@NotNull DyeColor dyeColor) {
-        return ofArgb(dyeColor.getTextureDiffuseColor());
+        return ofArgb(CommonColors.TEXTURE_TINT_COLORS.pick(dyeColor));
     }
 
     /**

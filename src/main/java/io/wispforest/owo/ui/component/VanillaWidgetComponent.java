@@ -12,7 +12,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.util.Mth;
 
 import java.util.function.Consumer;
 
@@ -68,7 +67,7 @@ public class VanillaWidgetComponent extends BaseUIComponent {
                 return 9;
             }
         } else if (this.widget instanceof TextAreaComponent textArea && textArea.maxLines() > 0) {
-            return Mth.clamp(textArea.getInnerHeight() / 9 + 1, 2, textArea.maxLines()) * 9 + (textArea.displayCharCount() ? 9 + 12 : 9);
+            return Math.clamp(textArea.getInnerHeight() / 9 + 1, 2, textArea.maxLines()) * 9 + (textArea.displayCharCount() ? 9 + 12 : 9);
         } else {
             throw new UnsupportedOperationException(this.widget.getClass().getSimpleName() + " does not support Sizing.content() on the vertical axis");
         }
@@ -144,12 +143,15 @@ public class VanillaWidgetComponent extends BaseUIComponent {
 
     @Override
     public void draw(OwoUIGraphics graphics, int mouseX, int mouseY, float partialTicks, float delta) {
-        this.widget.extractRenderState(graphics, mouseX, mouseY, 0);
+        if (graphics.mouseX() != mouseX || graphics.mouseY() != mouseY) {
+            graphics = OwoUIGraphics.of(graphics, mouseX, mouseY);
+        }
+        this.widget.extractRenderState(graphics);
     }
 
     @Override
     public boolean shouldDrawTooltip(double mouseX, double mouseY) {
-        return this.widget.visible && this.widget.active && super.shouldDrawTooltip(mouseX, mouseY);
+        return this.widget.isVisible() && this.widget.active && super.shouldDrawTooltip(mouseX, mouseY);
     }
 
     @Override

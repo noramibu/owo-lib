@@ -1,8 +1,8 @@
 package io.wispforest.owo.ui.renderstate;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.wispforest.owo.ui.core.Color;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
 
 public record RingElementRenderState(
-    RenderPipeline pipeline,
+    GuiPipeline pipeline,
     Matrix3x2f pose,
     ScreenRectangle scissorArea,
     int centerX,
@@ -41,7 +41,7 @@ public record RingElementRenderState(
     }
 
     @Override
-    public RenderPipeline pipeline() {
+    public GuiPipeline pipeline() {
         return this.pipeline;
     }
 

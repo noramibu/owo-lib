@@ -12,7 +12,6 @@ import io.wispforest.owo.braid.framework.widget.WidgetSetupCallback;
 import io.wispforest.owo.braid.widgets.basic.*;
 import io.wispforest.owo.braid.widgets.slider.Incrementor;
 import io.wispforest.owo.braid.widgets.slider.slider.SliderCallback;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 public class RawDrag extends StatefulWidget {
@@ -268,7 +267,7 @@ public class RawDrag extends StatefulWidget {
                     newValue = min + offset;
                 }
             } else {
-                newValue = Mth.clamp(newValue, min, max);
+                newValue = Math.clamp(newValue, min, max);
             }
             var step = widget.step;
             newValue = step != null ? Math.round(newValue / step) * step : newValue;
@@ -280,7 +279,7 @@ public class RawDrag extends StatefulWidget {
                     newValue = min + offset;
                 }
             } else {
-                newValue = Mth.clamp(newValue, min, max);
+                newValue = Math.clamp(newValue, min, max);
             }
             widget.onChanged.accept(newValue);
         }

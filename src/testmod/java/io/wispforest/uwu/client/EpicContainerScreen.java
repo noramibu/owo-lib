@@ -91,7 +91,7 @@ public class EpicContainerScreen extends BaseOwoContainerScreen<FlowLayout, Epic
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (click.hasAltDown() && this.hoveredSlot != null) {
+        if (click.hasAltDown() && this.getHoveredSlot() != null) {
             return false;
         }
 
@@ -105,10 +105,11 @@ public class EpicContainerScreen extends BaseOwoContainerScreen<FlowLayout, Epic
 
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
-        if (click.hasAltDown() && this.hoveredSlot != null) {
-            var accessor = ((SlotAccessor) this.hoveredSlot);
-            accessor.owo$setX((int) Math.round(this.hoveredSlot.x + deltaX));
-            accessor.owo$setY((int) Math.round(this.hoveredSlot.y + deltaY));
+        if (click.hasAltDown() && this.getHoveredSlot() != null) {
+            var slot = this.getHoveredSlot().slot();
+            var accessor = (SlotAccessor) slot;
+            accessor.owo$setX((int) Math.round(slot.x + deltaX));
+            accessor.owo$setY((int) Math.round(slot.y + deltaY));
         }
 
         return super.mouseDragged(click, deltaX, deltaY);

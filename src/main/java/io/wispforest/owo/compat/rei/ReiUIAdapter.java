@@ -10,6 +10,7 @@ import me.shedaniel.rei.api.client.gui.widgets.Widget;
 import me.shedaniel.rei.api.client.gui.widgets.WidgetWithBounds;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -35,8 +36,8 @@ public class ReiUIAdapter<T extends ParentUIComponent> extends Widget {
 
         if (screenWithREI != null) {
             ScreenEvents.remove(screenWithREI).register(screen -> this.adapter.dispose());
-            ScreenEvents.afterExtract(screenWithREI).register((screen, drawContext, mouseX, mouseY, tickDelta) -> {
-                this.adapter.drawTooltip(drawContext, mouseX, mouseY, tickDelta);
+            ScreenEvents.afterExtract(screenWithREI).register((screen, drawContext) -> {
+                this.adapter.drawTooltip(drawContext, drawContext.mouseX(), drawContext.mouseY(), drawContext.partialTicks());
             });
         }
     }
@@ -100,7 +101,16 @@ public class ReiUIAdapter<T extends ParentUIComponent> extends Widget {
     }
 
     @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        this.drawAdapter(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+
+    @Override
     public void render(GuiGraphics context, int mouseX, int mouseY, float partialTicks) {
+        this.drawAdapter(context, mouseX, mouseY, partialTicks);
+    }
+
+    private void drawAdapter(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {
         context.enableScissor(this.adapter.x(), this.adapter.y(), this.adapter.width(), this.adapter.height());
         this.adapter.extractRenderState(context, mouseX, mouseY, partialTicks);
         context.disableScissor();

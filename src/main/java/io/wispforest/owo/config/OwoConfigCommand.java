@@ -17,7 +17,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -55,7 +55,7 @@ public class OwoConfigCommand {
         public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
             var configNames = new ArrayList<String>();
             ConfigScreenProviders.forEach((s, screenFunction) -> configNames.add(s));
-            return SharedSuggestionProvider.suggest(configNames, builder);
+            return SuggestionContext.suggest(configNames, builder);
         }
     }
 }

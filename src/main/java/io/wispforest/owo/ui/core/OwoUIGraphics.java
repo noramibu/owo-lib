@@ -2,7 +2,6 @@ package io.wispforest.owo.ui.core;
 
 import com.google.common.base.Preconditions;
 import com.mojang.blaze3d.platform.cursor.CursorType;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.wispforest.owo.mixin.ui.access.GuiGraphicsExtractorAccessor;
 import io.wispforest.owo.ui.event.WindowResizeCallback;
 import io.wispforest.owo.ui.renderstate.CircleElementRenderState;
@@ -19,7 +18,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -46,11 +45,15 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
     }
 
     public static OwoUIGraphics of(GuiGraphicsExtractor graphics) {
+        return of(graphics, graphics.mouseX(), graphics.mouseY());
+    }
+
+    public static OwoUIGraphics of(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         var owoContext = new OwoUIGraphics(
             Minecraft.getInstance(),
             graphics.guiRenderState,
-            ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseY(),
-            ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseX(),
+            mouseX,
+            mouseY,
             ((GuiGraphicsExtractorAccessor) graphics)::owo$setDeferredTooltip
         );
 
@@ -87,7 +90,7 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
     }
 
     public void drawRectOutline(int x, int y, int width, int height, int color) {
-        drawRectOutline(RenderPipelines.GUI, x, y, width, height, color);
+        drawRectOutline(GuiPipeline.DEFAULT, x, y, width, height, color);
     }
 
     /**
@@ -99,7 +102,7 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
      * @param height The height of the rectangle
      * @param color  The color of the rectangle
      */
-    public void drawRectOutline(RenderPipeline pipeline, int x, int y, int width, int height, int color) {
+    public void drawRectOutline(GuiPipeline pipeline, int x, int y, int width, int height, int color) {
         this.fill(pipeline, x, y, x + width, y + 1, color);
         this.fill(pipeline, x, y + height - 1, x + width, y + height, color);
 
@@ -108,7 +111,7 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
     }
 
     public void drawGradientRect(int x, int y, int width, int height, int topLeftColor, int topRightColor, int bottomRightColor, int bottomLeftColor) {
-        this.drawGradientRect(RenderPipelines.GUI, x, y, width, height, topLeftColor, topRightColor, bottomRightColor, bottomLeftColor);
+        this.drawGradientRect(GuiPipeline.DEFAULT, x, y, width, height, topLeftColor, topRightColor, bottomRightColor, bottomLeftColor);
     }
 
     /**
@@ -123,7 +126,7 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
      * @param bottomRightColor The color at the rectangle's bottom right corner
      * @param bottomLeftColor  The color at the rectangle's bottom left corner
      */
-    public void drawGradientRect(RenderPipeline pipeline, int x, int y, int width, int height, int topLeftColor, int topRightColor, int bottomRightColor, int bottomLeftColor) {
+    public void drawGradientRect(GuiPipeline pipeline, int x, int y, int width, int height, int topLeftColor, int topRightColor, int bottomRightColor, int bottomLeftColor) {
         this.guiRenderState.addGuiElement(new GradientQuadElementRenderState(
             pipeline,
             new Matrix3x2f(this.pose()),
@@ -192,10 +195,10 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
     }
 
     public void drawLine(int x1, int y1, int x2, int y2, double thiccness, Color color) {
-        drawLine(RenderPipelines.GUI, x1, y1, x2, y2, thiccness, color);
+        drawLine(GuiPipeline.DEFAULT, x1, y1, x2, y2, thiccness, color);
     }
 
-    public void drawLine(RenderPipeline pipeline, int x1, int y1, int x2, int y2, double thiccness, Color color) {
+    public void drawLine(GuiPipeline pipeline, int x1, int y1, int x2, int y2, double thiccness, Color color) {
         this.guiRenderState.addGuiElement(new LineElementRenderState(
             pipeline,
             new Matrix3x2f(this.pose()),
@@ -214,11 +217,11 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
         drawCircle(OwoUIPipelines.GUI_TRIANGLE_FAN, centerX, centerY, angleFrom, angleTo, segments, radius, color);
     }
 
-    public void drawCircle(RenderPipeline pipeline, int centerX, int centerY, int segments, double radius, Color color) {
+    public void drawCircle(GuiPipeline pipeline, int centerX, int centerY, int segments, double radius, Color color) {
         drawCircle(pipeline, centerX, centerY, 0, 360, segments, radius, color);
     }
 
-    public void drawCircle(RenderPipeline pipeline, int centerX, int centerY, double angleFrom, double angleTo, int segments, double radius, Color color) {
+    public void drawCircle(GuiPipeline pipeline, int centerX, int centerY, double angleFrom, double angleTo, int segments, double radius, Color color) {
         Preconditions.checkArgument(angleFrom < angleTo, "angleFrom must be less than angleTo");
 
         this.guiRenderState.addGuiElement(new CircleElementRenderState(
@@ -237,11 +240,11 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
         drawRing(OwoUIPipelines.GUI_TRIANGLE_STRIP, centerX, centerY, angleFrom, angleTo, segments, innerRadius, outerRadius, innerColor, outerColor);
     }
 
-    public void drawRing(RenderPipeline pipeline, int centerX, int centerY, int segments, double innerRadius, double outerRadius, Color innerColor, Color outerColor) {
+    public void drawRing(GuiPipeline pipeline, int centerX, int centerY, int segments, double innerRadius, double outerRadius, Color innerColor, Color outerColor) {
         drawRing(pipeline, centerX, centerY, 0d, 360d, segments, innerRadius, outerRadius, innerColor, outerColor);
     }
 
-    public void drawRing(RenderPipeline pipeline, int centerX, int centerY, double angleFrom, double angleTo, int segments, double innerRadius, double outerRadius, Color innerColor, Color outerColor) {
+    public void drawRing(GuiPipeline pipeline, int centerX, int centerY, double angleFrom, double angleTo, int segments, double innerRadius, double outerRadius, Color innerColor, Color outerColor) {
         Preconditions.checkArgument(angleFrom < angleTo, "angleFrom must be less than angleTo");
         Preconditions.checkArgument(innerRadius < outerRadius, "innerRadius must be less than outerRadius");
 
@@ -258,19 +261,19 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
     }
 
     public void drawTooltip(Font textRenderer, int x, int y, List<ClientTooltipComponent> components, @Nullable Identifier texture) {
-        ((GuiGraphicsExtractorAccessor) this).owo$tooltip(textRenderer, components, x, y, DefaultTooltipPositioner.INSTANCE, texture, true);
+        this.tooltip(textRenderer, components, x, y, DefaultTooltipPositioner.INSTANCE, texture, 1);
     }
 
     @Override
-    protected void setTooltipForNextFrameInternal(Font textRenderer, List<ClientTooltipComponent> components, int x, int y, ClientTooltipPositioner positioner, @Nullable Identifier texture, boolean replaceExisting) {
-        super.setTooltipForNextFrameInternal(textRenderer, components, x, y, positioner, texture, replaceExisting);
+    protected void setTooltipForNextFrameInternal(Font textRenderer, List<ClientTooltipComponent> components, int x, int y, ClientTooltipPositioner positioner, @Nullable Identifier texture, boolean replaceExisting, int linesBeforeExtraSpace) {
+        super.setTooltipForNextFrameInternal(textRenderer, components, x, y, positioner, texture, replaceExisting, linesBeforeExtraSpace);
         this.setTooltipDrawer.accept(((GuiGraphicsExtractorAccessor) this).owo$getDeferredTooltip());
     }
 
     // --- debug rendering ---
 
     public static void drawInsets(OwoUIGraphics self, int x, int y, int width, int height, Insets insets, int color) {
-        drawInsets(self, RenderPipelines.GUI, x, y, width, height, insets, color);
+        drawInsets(self, GuiPipeline.DEFAULT, x, y, width, height, insets, color);
     }
 
     /**
@@ -284,7 +287,7 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
      * @param insets The insets to draw around the rectangle
      * @param color  The color to draw the inset area with
      */
-    public static void drawInsets(OwoUIGraphics self, RenderPipeline pipeline, int x, int y, int width, int height, Insets insets, int color) {
+    public static void drawInsets(OwoUIGraphics self, GuiPipeline pipeline, int x, int y, int width, int height, Insets insets, int color) {
         self.fill(pipeline, x - insets.left(), y - insets.top(), x + width + insets.right(), y, color);
         self.fill(pipeline, x - insets.left(), y + height, x + width + insets.right(), y + height + insets.bottom(), color);
 
@@ -312,7 +315,7 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
             children.add(root.childAt((int) mouseX, (int) mouseY));
         }
 
-        var pipeline = RenderPipelines.GUI;
+        var pipeline = GuiPipeline.DEFAULT;
 
         for (var child : children) {
             if (child instanceof ParentUIComponent parentComponent) {

@@ -12,19 +12,21 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 @Mixin(TranslatableContents.class)
 public class TranslatableContentsMixin {
@@ -34,17 +36,28 @@ public class TranslatableContentsMixin {
     @Final
     private String key;
 
-    @Inject(method = {"visit(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;", "visit(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;"}, at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;"), cancellable = true)
-    private <T> void enter(CallbackInfoReturnable<Optional<T>> cir) {
-        if (!TranslationContext.pushContent((TranslatableContents) (Object) this)) {
-            Owo.LOGGER.warn("Detected translation reference cycle, replacing with empty");
-            cir.setReturnValue(Optional.empty());
-        }
+    @WrapMethod(method = "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;")
+    private <T> Optional<T> owo$visit(FormattedText.ContentConsumer<T> visitor, Operation<Optional<T>> original) {
+        return this.owo$withTranslationContext(() -> original.call(visitor));
     }
 
-    @Inject(method = {"visit(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;", "visit(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;"}, at = @At(value = "RETURN"))
-    private <T> void exit(CallbackInfoReturnable<Optional<T>> cir) {
-        TranslationContext.popContent();
+    @WrapMethod(method = "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;")
+    private <T> Optional<T> owo$visitStyled(FormattedText.StyledContentConsumer<T> visitor,
+                                           Style style, Operation<Optional<T>> original) {
+        return this.owo$withTranslationContext(() -> original.call(visitor, style));
+    }
+
+    @Unique
+    private <T> Optional<T> owo$withTranslationContext(Supplier<Optional<T>> visit) {
+        if (!TranslationContext.pushContent((TranslatableContents) (Object) this)) {
+            Owo.LOGGER.warn("Detected translation reference cycle, replacing with empty");
+            return Optional.empty();
+        }
+        try {
+            return visit.get();
+        } finally {
+            TranslationContext.popContent();
+        }
     }
 
     @Inject(method = "decompose", at = @At(value = "INVOKE", target = "Lnet/minecraft/locale/Language;getOrDefault(Ljava/lang/String;)Ljava/lang/String;"), cancellable = true)

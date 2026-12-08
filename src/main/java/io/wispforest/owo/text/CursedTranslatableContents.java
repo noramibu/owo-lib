@@ -33,7 +33,7 @@ public class CursedTranslatableContents extends TranslatableContents {
                 string,
                 part -> {
                     if (part instanceof Component textPart) unpacked.add(textPart);
-                    else unpacked.add(Component.literal(part.getString()));
+                    else unpacked.add(Component.literal(part.getString(Integer.MAX_VALUE)));
                 }
             );
         } else {

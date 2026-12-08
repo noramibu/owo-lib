@@ -150,7 +150,7 @@ public class OwoUIWidgetWrapper extends LeafInstanceWidget {
         }
 
         public boolean onKeyDown(int keyCode, KeyModifiers modifiers) {
-            return this.widget.rootComponent.onKeyPress(new KeyEvent(keyCode, SDLKeyboard.SDL_GetKeyFromScancode(keyCode, (short) modifiers.bitMask(), true), modifiers.bitMask()));
+            return this.widget.rootComponent.onKeyPress(new KeyEvent(keyCode, SDLKeyboard.SDL_GetKeyFromScancode(keyCode, (short) modifiers.bitMask(), true), modifiers.bitMask(), false));
         }
 
         public boolean onChar(int charCode, KeyModifiers modifiers) {

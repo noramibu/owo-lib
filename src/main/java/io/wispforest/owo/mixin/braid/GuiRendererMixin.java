@@ -55,13 +55,13 @@ public class GuiRendererMixin implements BraidGuiRendererExtension {
         return this.target.renderTarget();
     }
 
-    @ModifyExpressionValue(method = "enableScissor", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/WindowRenderState;height:I", opcode = Opcodes.GETFIELD))
+    @ModifyExpressionValue(method = "tryEnableScissor", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/WindowRenderState;height:I", opcode = Opcodes.GETFIELD))
     private int injectSurfaceHeightForScissor(int original) {
         if (this.target == null) return original;
         return this.target.renderTarget().height;
     }
 
-    @ModifyExpressionValue(method = "enableScissor", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/WindowRenderState;guiScale:I", opcode = Opcodes.GETFIELD))
+    @ModifyExpressionValue(method = "tryEnableScissor", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/WindowRenderState;guiScale:I", opcode = Opcodes.GETFIELD))
     private int injectSurfaceScaleForScissor(int original) {
         if (this.target == null) return original;
         return (int) this.target.surface().scaleFactor();
@@ -91,9 +91,9 @@ public class GuiRendererMixin implements BraidGuiRendererExtension {
             return sampler;
         }
 
-        if (draw.pipeline() == BraidRenderPipelines.TEXTURED_BILINEAR) {
+        if (draw.pipeline() == BraidRenderPipelines.TEXTURED_BILINEAR.pipeline()) {
             return RenderSystem.getSamplerCache().getSampler(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.LINEAR, FilterMode.LINEAR, false);
-        } else if (draw.pipeline() == BraidRenderPipelines.TEXTURED_NEAREST) {
+        } else if (draw.pipeline() == BraidRenderPipelines.TEXTURED_NEAREST.pipeline()) {
             return RenderSystem.getSamplerCache().getSampler(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.NEAREST, false);
         } else {
             return sampler;

@@ -21,12 +21,12 @@ public class BasedTextContent implements ComponentContents {
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.ContentConsumer<T> visitor) {
+    public <T> Optional<T> visitUnbounded(FormattedText.ContentConsumer<T> visitor) {
         return visitor.accept("I am extremely based: " + basedText);
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> visitor, Style style) {
+    public <T> Optional<T> visitUnbounded(FormattedText.StyledContentConsumer<T> visitor, Style style) {
         return visitor.accept(style, "I am extremely based: " + basedText);
     }
 

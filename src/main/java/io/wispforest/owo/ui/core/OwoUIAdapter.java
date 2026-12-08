@@ -9,6 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -164,6 +165,10 @@ public class OwoUIAdapter<R extends ParentUIComponent> implements GuiEventListen
     }
 
     @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        this.extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         if (!(graphics instanceof OwoUIGraphics)) graphics = OwoUIGraphics.of(graphics);
         var owoGraphics = (OwoUIGraphics) graphics;
@@ -201,7 +206,7 @@ public class OwoUIAdapter<R extends ParentUIComponent> implements GuiEventListen
 
     /**
      * Draw the current tooltip of the UI managed by this adapter. This method
-     * must not be called without a previous, corresponding call to {@link #render(GuiGraphics, int, int, float)}
+     * must not be called without a previous, corresponding call to {@link #extractRenderState(GuiGraphicsExtractor, int, int, float)}
      *
      * @since 0.12.19
      */
@@ -212,7 +217,7 @@ public class OwoUIAdapter<R extends ParentUIComponent> implements GuiEventListen
         final var delta = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks();
 
         this.rootComponent.drawTooltip(owoContext, mouseX, mouseY, partialTicks, delta);
-        graphics.extractDeferredElements(mouseX, mouseY, partialTicks);
+        graphics.extractDeferredElements();
     }
 
     @Override
@@ -273,7 +278,7 @@ public class OwoUIAdapter<R extends ParentUIComponent> implements GuiEventListen
     }
 
     @Override
-    public NarrationPriority narrationPriority() {
+    public NarrationPriority narrationPriority(NarrationTrigger trigger) {
         return NarrationPriority.NONE;
     }
 

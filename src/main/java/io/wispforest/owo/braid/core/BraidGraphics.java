@@ -1,10 +1,10 @@
 package io.wispforest.owo.braid.core;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.wispforest.owo.braid.core.element.BraidDashedLineElement;
 import io.wispforest.owo.mixin.braid.Matrix3x2fStackAccessor;
 import io.wispforest.owo.mixin.ui.access.GuiGraphicsExtractorAccessor;
 import io.wispforest.owo.ui.core.OwoUIGraphics;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -26,11 +26,19 @@ public class BraidGraphics extends OwoUIGraphics {
     }
 
     public static BraidGraphics create(GuiGraphicsExtractor graphics, Surface surface) {
+        return create(graphics, surface, graphics.mouseX(), graphics.mouseY());
+    }
+
+    public BraidGraphics withMousePosition(int mouseX, int mouseY) {
+        return create(this, this.surface, mouseX, mouseY);
+    }
+
+    private static BraidGraphics create(GuiGraphicsExtractor graphics, Surface surface, int mouseX, int mouseY) {
         var braidContext = new BraidGraphics(
             Minecraft.getInstance(),
             graphics.guiRenderState,
-            ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseX(),
-            ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseY(),
+            mouseX,
+            mouseY,
             ((GuiGraphicsExtractorAccessor) graphics)::owo$setDeferredTooltip,
             surface
         );
@@ -58,7 +66,7 @@ public class BraidGraphics extends OwoUIGraphics {
         builder.edge(x + width, y, x + width, y + height);
     }
 
-    public void drawDashedLine(RenderPipeline pipeline, double x1, double y1, double x2, double y2, double thiccness, double segmentLength, Color color) {
+    public void drawDashedLine(GuiPipeline pipeline, double x1, double y1, double x2, double y2, double thiccness, double segmentLength, Color color) {
         this.guiRenderState.addGuiElement(new BraidDashedLineElement(
             color,
             thiccness,
